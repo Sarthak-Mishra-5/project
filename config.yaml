@@ -1,0 +1,95 @@
+# =============================================================================
+# config.yaml
+# Explicit column-mapping config. Edit this file if auto-detection misclassifies
+# any column. Everything in the dashboard reads from here first; auto-detection
+# is only used to fill in fields you leave blank.
+# =============================================================================
+
+data_dir: "data"
+
+files:
+  saron:
+    filename: "Saron_Data.csv"     # CSV or XLSX both accepted
+    sheet: null                    # used only for XLSX
+    date_column: "Timestamp"
+    drop_columns: ["Unnamed: 16", "Unnamed: 31"]   # separator columns in source
+    outright_columns: ["FSR1","FSR2","FSR3","FSR4","FSR5","FSR6","FSR7","FSR8","FSR9","FSR10",
+                       "FSR11","FSR12","FSR13","FSR14","FSR15"]
+    spread_columns:   ["3MS_1","3MS_2","3MS_3","3MS_4","3MS_5","3MS_6","3MS_7","3MS_8","3MS_9","3MS_10",
+                       "3MS_11","3MS_12","3MS_13","3MS_14"]
+    fly_columns:      ["3MF_1","3MF_2","3MF_3","3MF_4","3MF_5","3MF_6","3MF_7","3MF_8","3MF_9","3MF_10",
+                       "3MF_11","3MF_12","3MF_13"]
+    unit: "price"                  # one of: price | rate_pct | rate_bps | unknown
+
+  euribor:
+    filename: "Euribor_Data.csv"
+    sheet: null
+    date_column: "Timestamp"
+    drop_columns: []
+    outright_columns: ["ER1","ER2","ER3","ER4","ER5","ER6","ER7","ER8","ER9","ER10",
+                       "ER11","ER12","ER13","ER14","ER15","ER16","ER17","ER18","ER19","ER20",
+                       "ER21","ER22","ER23","ER24"]
+    spread_columns:   []           # derived: spread_i = ER_i - ER_{i+1}
+    fly_columns:      []           # derived: fly_i = ER_i - 2*ER_{i+1} + ER_{i+2}
+    unit: "price"
+
+  chf:
+    filename: "CHF_DATA.xlsx"
+    sheet: "QH Charts (1)"
+    date_column: "Date"
+    drop_columns: []
+    outright_columns: ["Close"]
+    spread_columns: []
+    fly_columns: []
+    unit: "fx"
+
+# -----------------------------------------------------------------------------
+# Meeting-impact PNGs (read-only references). Drop new PNGs in data_dir and
+# add them here.
+# -----------------------------------------------------------------------------
+meeting_pngs:
+  - "Saron_3month_spread_meeting_impact.png"
+  - "Saron_3month_fly_meeting_impact.png"
+  - "Saron_6month_spread_meeting_impact.png"
+  - "Saron_6month_fly_meeting_impact.png"
+
+# Optional meeting-dates CSV (drop in data_dir). Schema:
+#   date,central_bank,event_name,expected_move,actual_move,notes
+meeting_dates_file: "meeting_dates.csv"
+
+# -----------------------------------------------------------------------------
+# Analytics defaults (all override-able in the UI)
+# -----------------------------------------------------------------------------
+analytics:
+  zscore_window_default: 60
+  rolling_corr_window_default: 60
+  rolling_beta_window_default: 60
+  bp_multiplier: 100              # 1.00 in price-space = 100 bps
+  fwd_fill_levels: false
+  join_mode: "inner"              # inner | left | ffill
+
+signal_weights:
+  abs_residual_z: 0.25
+  rolling_correlation: 0.20
+  rolling_beta_stability: 0.20
+  lead_lag_confirmation: 0.15
+  backtest_hit_rate: 0.10
+  percentile_extremity: 0.10
+
+signal_thresholds:
+  entry_z: 2.0
+  exit_z: 0.5
+  stop_z: 3.0
+  extreme_pctile_high: 0.90
+  extreme_pctile_low: 0.10
+  impulse_window_d: 3
+  impulse_min_bps: 5.0
+
+backtest_defaults:
+  entry_z: 2.0
+  exit_z: 0.5
+  stop_z: 3.0
+  max_hold_days: 30
+  tcost_bps: 0.5
+  rolling_beta_window: 60
+  rolling_zscore_window: 60
